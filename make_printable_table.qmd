@@ -1,0 +1,31 @@
+---
+params:
+  table_title: ""
+  path: ""
+format:
+  pdf:
+    classoption: landscape
+    geometry: margin=1cm
+---
+
+```{r}
+#| echo: false
+#| message: false
+library(readr)
+library(dplyr) 
+library(flextable)
+```
+
+```{r}
+#| echo: false
+#| results: asis
+cat("**", params$table_title, "**\n\n", sep = "")
+```
+
+```{r}
+#| echo: false
+#| message: false
+read_csv(params$path) %>% 
+  flextable() %>% 
+  autofit()
+```

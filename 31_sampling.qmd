@@ -130,7 +130,7 @@ We will therefore aim to sample  all the planted species, and non-planted specie
 We will sample on minimum of 5 trees per species and per sites to account for intraspecific variability. 
 However, to minimise the effect of ontogentic trait variations, we will standardise this by sampling on the biggest individuals (as a proxy for the tallest).
 
-The traits to measure are listed on this [page](11_traits), on 5 leaves per individual, except for TLP for which we take only two leaves and [Gmin]{style="color: red;"}.
+The traits to measure are listed on this [page](11_traits), on 5 leaves per individual, except for TLP for which we take only two leaves and [Gmin (TO DO: decide how much species, trees and leaves we want to sample on, and how we want to complement the campaign of 2025)]{style="color: red;"}.
 For wood density, we take two wood cores per individual.
 
 This second field campaign in Belterra aims at complementing the [field campaign of 2025](20_belterra25).
@@ -483,10 +483,6 @@ sampling_ind <- rbind(sampling_ind, sampling_supl1, sampling_supl2, sampling_sup
 
 ### Not enough leaves or wood core
 
-
-
-[TO DO rethink this now that the wood cores have been added]{style="color: red;"}
-
 Mean number of leaves with a valid trait measurement per individuals, calculated across individuals with at least one valid leaf trait measurement, per species and per trait: 
 
 ```{r}
@@ -566,6 +562,7 @@ For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in th
 For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
 
 ```{r}
+# Copaifera reticulata
 sampling_ind <- inventory %>% 
   select(tree, botanical, bota_code, label, dbh, geometry) %>% 
   filter(tree %in% c(6894, 6896, 6897)) %>% 
@@ -575,8 +572,12 @@ sampling_ind <- inventory %>%
          type_sp = "compl_sp",
          type_ind = "compulsory") %>% 
   rbind(sampling_ind)
+sampling_sp <- sampling_sp %>% 
+  mutate(n_ind_leaf = ifelse(botanical == "Copaifera reticulata", n_ind_leaf + 3, n_ind_leaf))
+# Dipteryx odorata
 sampling_ind <- sampling_ind %>% 
   mutate(n_wood = ifelse(tree == 5335, 1, n_wood))
+# Jacaranda copaia
 sampling_ind <- inventory %>% 
   select(tree, botanical, bota_code, label, dbh, geometry) %>% 
   filter(tree %in% c(5375, 5887)) %>% 
@@ -586,32 +587,169 @@ sampling_ind <- inventory %>%
          type_sp = "compl_sp",
          type_ind = "compulsory") %>% 
   rbind(sampling_ind)
+sampling_sp <- sampling_sp %>% 
+  mutate(n_ind_leaf = ifelse(botanical == "Jacaranda copaia", n_ind_leaf + 2, n_ind_leaf))
 ```
 
 
 ## Sampling objective for leaves and wood
 
-[TO update]{style="color: red;"}
+### Species sampling objective
 
-The sampling counts xxx from xxx species:
+The sampling counts `r sum(sampling_sp$n_ind_leaf)` trees for leaves 
+and `r sum(sampling_sp$n_ind_wood)` for wood, from `r nrow(sampling_sp)` species.
+The table below gives the number of individuals to sample for leaves (*n_ind_leaf*) 
+and wood (*n_ind_wood*) per species.
+*n* is the number of living individuals at the last census.
+
+```{r}
+sampling_sp  %>% 
+  flextable() %>% 
+  autofit()
+write_csv(sampling_sp, file = "data/raw/Belterra_2027/sampling_sp.csv")
+```
+
+This table is saved :
+
+* as a csv in the file `sampling_sp.csv` in the folder `data/raw/Belterra_2027`
+
+* as a pdf in the file `sampling_sp.pdf` in the folder `documents/Belterra_2027` to be printed
+
+```{r}
+#| output: false
+#| message: false
+#| warning: false
+quarto::quarto_render(
+  "make_printable_table.qmd",
+  output_file = "sampling_sp.pdf",
+  quiet = TRUE,
+  execute_params = list(
+    table_title = "Number of individuals to sample for leaves (n_ind_leaf) and wood (n_ind_wood) per species",
+    path = "data/raw/Belterra_2027/sampling_sp.csv"))
+file.rename("sampling_sp.pdf", "documents/Belterra_2027/sampling_sp.pdf")
+```
+
+### Individual sampling objective
+
+We also save a table of each individuals to be sampled, giving the number of leaf (*n_leaf*), 
+number of tlp measurment (*n_tlp*) and number of wood cores to sample (*n_wood*).
+*label* is the code to use when collecting the individuals.
+*type_sp* indicated if this is a new species or a complement of a species sampled in 2025.
+*type_ind* indicate if the individual tree needs to be sampled (compulsory) or 
+is one of the individuals to choose from *type_ind*.
+
+Here, just show a few random lines:
+
+```{r}
+sampling_ind %>% 
+  st_drop_geometry() %>%
+  slice_sample(n=10) %>% 
+  flextable() %>% 
+  autofit()
+write_csv(sampling_ind  %>% st_drop_geometry(), file = "data/raw/Belterra_2027/sampling_ind.csv")
+```
+
+This table is saved :
+
+* as a csv in the file `sampling_ind.csv` in the folder `data/raw/Belterra_2027`
+
+* as a pdf in the file `sampling_ind.pdf` in the folder `documents/Belterra_2027` to be printed
+
+```{r}
+#| output: false
+#| message: false
+#| warning: false
+quarto::quarto_render(
+  "make_printable_table.qmd",
+  output_file = "sampling_ind.pdf",
+  quiet = TRUE,
+  execute_params = list(
+    table_title = "Table of each individuals to be sampled, giving the number of leaf (n_leaf), 
+    number of tlp measurment (n_tlp) and number of wood cores to sample (n_wood).
+    label is the code to use when collecting the individuals.
+    type_sp indicated if this is a new species or a complement of a species sampled in 2025.
+    type_ind indicate if the individual tree needs to be sampled (compulsory) or 
+    is one of the individuals to choose from type_ind",
+    path = "data/raw/Belterra_2027/sampling_ind.csv"))
+file.rename("sampling_ind.pdf", "documents/Belterra_2027/sampling_ind.pdf")
+```
+
+We also check the range of DBH of tree to be sampled for each species:
+
+```{r}
+sampling_ind %>% 
+  st_drop_geometry() %>%
+  group_by(botanical) %>% 
+  summarise(n_ind = n(),
+            DBH_min = round(min(dbh),1),
+            DBH_max = round(max(dbh),1)) %>% 
+  flextable() %>% 
+  autofit()
+```
 
 
-here we need to distinguish how many are compulsory indiv and how many are facultative, per species, to avoid sampling too much
-and save this to print it
+## Maps of chosen individuals
 
-[TO DO: check for non-planted species that we are not sampling on too young individuals, or noT as we take the 10 bigger anyway...]{style="color: red;"}
+The maps are saved in `documents/Belterra_2027` to be printed.
 
+```{r}
+shapes_map <- c("compulsory" = 16, optional = 1)
+```
 
-## Maps and files of chosen individuals
 
 ### For leaf samples
 
+```{r}
+ind_leaf <- filter(sampling_ind, n_leaf>0)
+map_leaf <- ggplot() +
+  geom_sf(data = path, col = "grey") +
+  geom_sf(data = ind_leaf, 
+          aes(shape = type_ind)) +
+  ggrepel::geom_text_repel(
+      data = ind_leaf,
+      aes(label = label, geometry = geometry),
+      stat = "sf_coordinates",
+      size = 2, max.overlaps = 20) +
+  scale_shape_manual(values = shapes_map, name = "Type") +
+  ggtitle("Sampling of leaves") +
+  theme_bw() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.ticks = element_blank(), axis.line = element_blank()) +
+  theme(legend.position = "bottom")
+ggsave(map_leaf, file = "documents/Belterra_2027/map_leaf.pdf",
+       width = 420, height = 297, unit = 'mm', dpi = 300)
+map_leaf
+```
+
+
 ### For wood samples
+
+```{r}
+ind_wood <- filter(sampling_ind, n_wood>0)
+map_wood <- ggplot() +
+  geom_sf(data = path, col = "grey") +
+  geom_sf(data = ind_wood, 
+          aes(shape = type_ind)) +
+  ggrepel::geom_text_repel(
+      data = ind_wood,
+      aes(label = label, geometry = geometry),
+      stat = "sf_coordinates",
+      size = 2, max.overlaps = 20) +
+  scale_shape_manual(values = shapes_map, name = "Type") +
+  ggtitle("Sampling of wood cores") +
+  theme_bw() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.ticks = element_blank(), axis.line = element_blank()) +
+  theme(legend.position = "bottom")
+ggsave(map_leaf, file = "documents/Belterra_2027/map_wood.pdf",
+       width = 420, height = 297, unit = 'mm', dpi = 300)
+map_wood
+```
 
 
 ## Wood cores that need to be re-sampled (not good quality)
 
 [To do in the first day of fieldwork based on a visual assessment of the core to check that their quality is suffisient to measure WD]{style="color: red;"}
 
-update the sampling_sp and sampling_ind, and the maps manually.
+update the sampling_sp and sampling_ind manually, and update the maps.
 
