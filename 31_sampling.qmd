@@ -64,9 +64,9 @@ We also use
 
 * the version 1 of cleaned leaf trait data from [field campaign of 2025](20_belterra25/26_junction)
 
-* the list of the wood core taken in 2025. *NB: some cores may not be measured if Romain thinks they are not good enough. We will revise all the wood core with Romain on the first day of fieldwork, and add the trees with bad quality core to the sampling objective. 
+* the list of the wood core taken in 2025. *NB: some cores may not be measured if Romain thinks they are not good enough. We will revise all the wood core with Romain on the first day of fieldwork, and add the trees with bad quality core to the sampling objective*. 
 
-* the list of planted species
+* the list of planted species made from Jessica's report and validated with her
 
 
 ```{r}
@@ -129,7 +129,6 @@ We will therefore aim to sample  all the planted species, and non-planted specie
 
 We will sample on minimum of 5 trees per species and per sites to account for intraspecific variability. 
 However, to minimise the effect of ontogentic trait variations, we will standardise this by sampling on the biggest individuals (as a proxy for the tallest).
-[TO DO: check for non-planted species that we are not sampling on too yound individuals.]{style="color: red;"}
 
 The traits to measure are listed on this [page](11_traits), on 5 leaves per individual, except for TLP for which we take only two leaves and [Gmin]{style="color: red;"}.
 For wood density, we take two wood cores per individual.
@@ -335,6 +334,7 @@ sampling_ind <- inventory %>%
   top_n(10, dbh) %>% 
   select(tree, botanical, bota_code, label, dbh) %>% 
   mutate(n_leaf = 5,
+         n_tlp = 2,
          n_wood = 2,
          type_sp = "new_sp",
          type_ind = "optional") 
@@ -414,6 +414,7 @@ sampling_supl1 <- inventory %>%
   filter(row_number() <= first(n_ind_leaf)) %>%   # keeps the first n per botanical
   ungroup() %>% 
   mutate(n_leaf = 5,
+         n_tlp = 2,
          n_wood = 0,
          type_sp = "compl_sp",
          type_ind = "compulsory") %>% 
@@ -433,6 +434,7 @@ sampling_supl2 <- inventory %>%
   filter(row_number() <= first(n_ind_wood)) %>%   # keeps the first n per botanical
   ungroup() %>% 
   mutate(n_leaf = 0,
+         n_tlp = 0,
          n_wood = 2,
          type_sp = "compl_sp",
          type_ind = "compulsory") %>% 
@@ -448,6 +450,7 @@ sampling_supl3.1 <- inventory %>%
            !(n_la_2025 == 0 | is.na(n_la_2025)))   %>%  # without core but with la
            select(tree, botanical, bota_code, label, dbh) %>%
   mutate(n_leaf = 0,
+         n_tlp = 0,
          n_wood = 2,
          type_sp = "compl_sp",
          type_ind = "compulsory") 
@@ -457,6 +460,7 @@ sampling_supl3.2 <- inventory %>%
            !(n_core_2025 == 0 | is.na(n_core_2025)))   %>%  # without la but with core
            select(tree, botanical, bota_code, label, dbh) %>%
   mutate(n_leaf = 5,
+         n_tlp = 2,
          n_wood = 0,
          type_sp = "compl_sp",
          type_ind = "compulsory") 
@@ -468,6 +472,7 @@ sampling_supl3.3 <- inventory %>%
   top_n(8, dbh) %>% 
   select(tree, botanical, bota_code, label, dbh) %>% 
   mutate(n_leaf = 5,
+         n_tlp = 2,
          n_wood = 2,
          type_sp = "compl_sp",
          type_ind = "optional") 
@@ -482,9 +487,7 @@ sampling_ind <- rbind(sampling_ind, sampling_supl1, sampling_supl2, sampling_sup
 
 [TO DO rethink this now that the wood cores have been added]{style="color: red;"}
 
-<!-- 
-Mean number of samples (leaves or wood core) with a valid trait measurement across individuals with at least one valid leaf trait measurement and one wood measurement, per species and per trait: 
-
+Mean number of leaves with a valid trait measurement per individuals, calculated across individuals with at least one valid leaf trait measurement, per species and per trait: 
 
 ```{r}
 meas_leaf <- inventory %>%
@@ -511,6 +514,7 @@ meas_leaf %>%
   autofit()
 ```
 
+Mean number of wood cores per individuals, calculated across individuals with at least one wood core, per species and per trait:
 
 ```{r}
 meas_core <- inventory %>%
@@ -533,7 +537,10 @@ meas_core %>%
 ```
 
 
-We aims to have a mean of at least 4 leaves and 1.6 cores per individuals across the individuals of a species, ...  
+Based on an arbitrary threshold of at least 4 leaves and 1.6 cores per individuals across the individuals of a species, we could consider re-sampling on *Copaifera reticulata* and *Jacaranda copaia* for leaves and *Dipteryx odorata* for wood.
+
+For *Caryocar villosum*, we already decided to sample 5 new individuals for leaves in the previous step.
+We also have decided not to sample *Enterolobium schuburkii* and *Robrichia schomburgkii* that have very little individuals and very little samples taken in 2025.
 
 ```{r}
 inventory %>%
@@ -553,17 +560,34 @@ inventory %>%
   autofit()
 ```
 
-> Proposition 4: Not sampling more for Bertholletia and Jacaranda, but sampling 3 new individuals of 
-Copaifera.
+> Proposition 5: 
+For *Copaifera reticulata*, we already plan to sample 5 leaves on tree 6910 in the previous step. We will also sample 5 leaves on trees 6894, 6896, 6897.
+For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in the previous step, we will also sample an additional wood core on this tree. Four additional trees will be fully sampled for wood and leaves.
+For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
 
 ```{r}
-#sampling <- sampling %>%
-#  mutate(n_ind_leaf = ifelse(botanical == "Copaifera reticulata",
-#                             n_ind_leaf + 3,
-#                             n_ind_leaf))
+sampling_ind <- inventory %>% 
+  select(tree, botanical, bota_code, label, dbh, geometry) %>% 
+  filter(tree %in% c(6894, 6896, 6897)) %>% 
+  mutate(n_leaf = 5,
+         n_tlp = 2,
+         n_wood = 0,
+         type_sp = "compl_sp",
+         type_ind = "compulsory") %>% 
+  rbind(sampling_ind)
+sampling_ind <- sampling_ind %>% 
+  mutate(n_wood = ifelse(tree == 5335, 1, n_wood))
+sampling_ind <- inventory %>% 
+  select(tree, botanical, bota_code, label, dbh, geometry) %>% 
+  filter(tree %in% c(5375, 5887)) %>% 
+  mutate(n_leaf = 2,
+         n_tlp = 1,
+         n_wood = 0,
+         type_sp = "compl_sp",
+         type_ind = "compulsory") %>% 
+  rbind(sampling_ind)
 ```
 
---> 
 
 ## Sampling objective for leaves and wood
 
@@ -574,6 +598,8 @@ The sampling counts xxx from xxx species:
 
 here we need to distinguish how many are compulsory indiv and how many are facultative, per species, to avoid sampling too much
 and save this to print it
+
+[TO DO: check for non-planted species that we are not sampling on too young individuals, or noT as we take the 10 bigger anyway...]{style="color: red;"}
 
 
 ## Maps and files of chosen individuals
@@ -586,4 +612,6 @@ and save this to print it
 ## Wood cores that need to be re-sampled (not good quality)
 
 [To do in the first day of fieldwork based on a visual assessment of the core to check that their quality is suffisient to measure WD]{style="color: red;"}
+
+update the sampling_sp and sampling_ind, and the maps manually.
 
