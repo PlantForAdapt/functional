@@ -18,13 +18,14 @@ Belterra PDF: [field_code_Belterra.pdf](documents/field_code_Belterra.pdf)
 
 **Sampling objective and maps**
 
-These files are in documents, in the folder corresponding to the campaign):
+These files are in documents, in the folder corresponding to the campaign). 
+The maps should be printed on several pages (in acrobat reader, choose the option poster (affiche in French) and print at 200% with a 5mm overalp margin):
 
 `sampling_sp.pdf`: give the number of individuals to sample for leaves and wood per species, as a ready to print pdf
 
 `sampling_ind.pdf`: give the list of individuals to sample for leaves and wood per species, as a ready to print pdf
 
-`map_leaf.pdf`: map of the individuals to sample for leaves
+`map_leaf.pdf`: map of the individuals to sample for leaves 
 
 `map_wood.pdf`: map of the individuals to sample for wood cores
 

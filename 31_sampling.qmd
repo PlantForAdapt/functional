@@ -14,13 +14,14 @@ library(scales)
 # inventory
 inventory <- readxl::read_excel("data/raw/inventory/inventory_Belterra_20260618.xlsx",
                                 sheet = "22092026") %>% 
-  select(PLACA, NOME_COMUM, NOME_CIENTIFICO, FAMILIA, 
+  select(PLACA, NOME_COMUM, NOME_CIENTIFICO, FAMILIA, ILUMINACAO, 
          CAP1, CAP2, CAP3, CAP4, CAP5, CAP6, CAP7, E, N) %>% 
   mutate(across(num_range("CAP", 1:7), as.numeric)) %>% 
   rename(tree = PLACA,
          vernacular = NOME_COMUM,
          botanical = NOME_CIENTIFICO,
          family = FAMILIA,
+         light_expo = ILUMINACAO,
          x_utm = E,
          y_utm = N) %>% 
   mutate(botanical = str_extract(botanical, "^\\S+\\s+\\S+"), 
@@ -33,7 +34,7 @@ inventory <- readxl::read_excel("data/raw/inventory/inventory_Belterra_20260618.
   rowwise() %>% 
   mutate(dbh = max(CAP1, CAP2, CAP3, CAP4, CAP5, CAP6, CAP7)/pi) %>% 
   select(tree, x_utm, y_utm, 
-         vernacular, botanical, family, bota_code, label, dbh) %>% 
+         vernacular, botanical, family, bota_code, label, dbh, light_expo) %>% 
   ungroup() # to remove row_wise
 
 # inventory %>% group_by(bota_code) %>% summarise(n = n_distinct(botanical)) %>% filter(n>1)
@@ -59,6 +60,8 @@ with `r inventory %>% filter(is.na(botanical)) %>% nrow()` unidentified tree.
 We add a botanical code using the two first letters of the genus and species.
 We also add a label using the botanical code and the tree ID, that will be used for sampling.
 *NB: in the field, only the tree ID is displayed on the trees.*
+
+In the inventory, there is a tree-by-tree information on light exposure (illuminação) with 1 for full exposure, 2 for intermediate exposure and 3 for full shade.
 
 We also use 
 
@@ -105,7 +108,7 @@ inventory <- inventory %>%
   mutate(verna_code = coalesce(verna_code.x, verna_code.y)) %>% 
   select(-verna_code.x, -verna_code.y)
 
-planted <- readxl::read_excel("data/raw/inventory/planted_sp_Belterra.xlsx",
+planted <- readxl::read_excel("data/raw/inventory/planted_sp_Belterra_v1.xlsx",
                               sheet = "planted_sp_Belterra",
                               na = c("", "NA")) %>% 
   mutate(across(c(planted, ppd_sen, native) , as.logical))
@@ -235,7 +238,8 @@ abd %>%
 ```{r}
 # create a table of species to sample
 sampling_sp <- abd %>% 
-  filter(planted == TRUE & native == TRUE & sampled_2025 == "none" & n>= 50) %>% 
+  filter((planted == TRUE & native == TRUE & sampled_2025 == "none" & n>= 50) |
+           botanical == "Manilkara huberi") %>% 
   select(botanical, bota_code, planted, sampled_2025, n) %>% 
   mutate(n_ind_leaf = 5,
          n_ind_wood = 5)
@@ -243,6 +247,11 @@ sampling_sp <- abd %>%
 
 > Proposition 1:
 Sample all the native species that were planted, that currently have at least 50 living individuals and that were not sampled in 2025.
+
+**NB** *Manilkara huberi* was planted and had a lot of survivors but they remained small and the majority of them are still under 25 cm DBH.
+
+> Proposition 1 bis: we add *Manilkara huberi* to the species to sample on.
+
 This concerns the `r nrow(sampling_sp)` following species (n_ind_leaf/wood is the number of individuals to sample for leaf/wood, while n is the total number of living trees) : 
 
 ```{r}
@@ -255,11 +264,13 @@ sampling_sp %>%
 
 ```{r}
 abd %>% 
-  filter(planted == TRUE & native == TRUE & sampled_2025 == "none" & n < 50) %>% 
+  filter(planted == TRUE & native == TRUE & sampled_2025 == "none" & n < 50 &
+           botanical != "Manilkara huberi") %>% 
   slice_head(n = 3) %>% 
   flextable() %>% 
   autofit()
 ```
+
 
 ### Non-planted
 
@@ -270,7 +281,7 @@ cutoff_prop <- abd %>% filter(cum_prop > 0.9) %>% slice_max(n) %>% pull(n)
 
 
 The graph below show the abundance of species that were not planted: red dashed line indicates a number of individuals currently alive of 50 and the purple dashed line indicates a cut-off corresponding to a cumulative proportion of trees of 90%.
-We assume that all the non-planted species are native [Lucas, Jessica, what do you think ? This can be checked if necessary.]{style="color: red;"}
+We assume that all the non-planted species are native (confirmed by Lucas and Jessica).
 
 
 ```{r}
@@ -324,23 +335,37 @@ abd %>%
 ### Choice of the individuals to sample on for these selected species
 
 As the targeted number of individuals per species is 5, 
-we pre-select the 10 biggest individuals of the selected species, 
+we pre-select the 10 biggest individuals of the selected species that
+have a crown light exposure of 1 (the more exposed category)
 to have a bit of flexibility in the choice of the individuals.
 
 ```{r}
 sampling_ind <- inventory %>% 
   filter(botanical %in% sampling_sp$botanical) %>% 
   group_by(botanical) %>% 
-  top_n(10, dbh) %>% 
-  select(tree, botanical, bota_code, label, dbh) %>% 
+  arrange(light_expo, desc(dbh)) %>% 
+  slice_head(n = 10) %>% 
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>% 
+  rename(planted_sp = planted) %>% 
   mutate(n_leaf = 5,
          n_tlp = 2,
          n_wood = 2,
          type_sp = "new_sp",
-         type_ind = "optional") 
+         type_ind = "optional") %>% 
+  ungroup()
 # 121 as two trees with the same DBH
 ```
 
+Light exposure is the first criteria, before the high DBH criteria. 
+We however check if some selected trees don't have a light exposure of 1:
+
+```{r}
+sampling_ind %>% 
+  st_drop_geometry() %>% 
+  filter(light_expo !=1) %>% 
+  flextable() %>% 
+  autofit()
+```
 
 ## Complementing 2025 campaign
 
@@ -397,7 +422,7 @@ sampling_suppl %>%
   autofit()
 ```
 
-For these species that don't have enough individuals, we select in priorities the individuals on which we have some measurements (leaf or wood), otherwise we select the 8 bigger ones: 
+For these species that don't have enough individuals, we select in priorities the individuals on which we have some measurements (leaf or wood), otherwise we select the 8 bigger ones among the trees that have a crown light exposure of 1 (the more exposed category): 
 
 ```{r}
 # species that need some indiv for leaves but nothing wood:
@@ -407,7 +432,8 @@ sampling_supl1 <- inventory %>%
   filter(botanical %in% supl1$botanical &
            (n_la_2025 == 0 | is.na(n_la_2025)) &
            !(n_core_2025 == 0 | is.na(n_core_2025))) %>% 
-  select(tree, botanical, bota_code, label, dbh) %>%
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>%
+  rename(planted_sp = planted) %>% 
   left_join(supl1 %>% select(botanical, n_ind_leaf), by = "botanical") %>%
   group_by(botanical) %>% 
   slice_sample(prop = 1) %>%                      # shuffles the rows within each botanical
@@ -427,7 +453,8 @@ sampling_supl2 <- inventory %>%
   filter(botanical %in% supl2$botanical &
            (n_core_2025 == 0 | is.na(n_core_2025)) &
            !(n_la_2025 == 0 | is.na(n_la_2025))) %>% 
-  select(tree, botanical, bota_code, label, dbh) %>%
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>%
+  rename(planted_sp = planted) %>% 
   left_join(supl2 %>% select(botanical, n_ind_wood), by = "botanical") %>%
   group_by(botanical) %>% 
   slice_sample(prop = 1) %>%                      # shuffles the rows within each botanical
@@ -448,7 +475,8 @@ sampling_supl3.1 <- inventory %>%
   filter(botanical %in% supl3$botanical &
            (n_core_2025 == 0 | is.na(n_core_2025)) &
            !(n_la_2025 == 0 | is.na(n_la_2025)))   %>%  # without core but with la
-           select(tree, botanical, bota_code, label, dbh) %>%
+           select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>%
+  rename(planted_sp = planted) %>% 
   mutate(n_leaf = 0,
          n_tlp = 0,
          n_wood = 2,
@@ -458,7 +486,8 @@ sampling_supl3.2 <- inventory %>%
   filter(botanical %in% supl3$botanical &
            (n_la_2025 == 0 | is.na(n_la_2025)) &
            !(n_core_2025 == 0 | is.na(n_core_2025)))   %>%  # without la but with core
-           select(tree, botanical, bota_code, label, dbh) %>%
+           select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>%
+  rename(planted_sp = planted) %>% 
   mutate(n_leaf = 5,
          n_tlp = 2,
          n_wood = 0,
@@ -469,17 +498,33 @@ sampling_supl3.3 <- inventory %>%
   filter(botanical %in% supl3$botanical & 
            !(tree %in% c(sampling_supl3.1$tree, sampling_supl3.2$tree))) %>% 
   group_by(botanical) %>% 
-  top_n(8, dbh) %>% 
-  select(tree, botanical, bota_code, label, dbh) %>% 
+  arrange(light_expo, desc(dbh)) %>% 
+  slice_head(n = 8) %>% 
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo) %>% 
+  rename(planted_sp = planted) %>% 
   mutate(n_leaf = 5,
          n_tlp = 2,
          n_wood = 2,
          type_sp = "compl_sp",
          type_ind = "optional") 
-sampling_ind <- rbind(sampling_ind, sampling_supl1, sampling_supl2, sampling_supl3.1, sampling_supl3.2, sampling_supl3.3)  
+sampling_supl_ind <- rbind(sampling_supl1, sampling_supl2, sampling_supl3.1, sampling_supl3.2, sampling_supl3.3)  
+sampling_ind <- rbind(sampling_ind, sampling_supl_ind)  
 ```
 
+Light exposure is the first criteria, before the high DBH criteria. 
+We however check if some selected trees don't have a light exposure of 1:
 
+```{r}
+sampling_supl_ind %>% 
+  st_drop_geometry() %>% 
+  filter(light_expo !=1) %>% 
+  count(botanical, type_ind) %>% 
+  flextable() %>% 
+  autofit()
+```
+
+We have some, but they are all "compulsory" individuals, meaning that we already have some measurements for these individuals from 2025.
+We therefore keep these individuals.
 
 ### Not enough leaves or wood core
 
@@ -564,7 +609,8 @@ For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We wi
 ```{r}
 # Copaifera reticulata
 sampling_ind <- inventory %>% 
-  select(tree, botanical, bota_code, label, dbh, geometry) %>% 
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo, geometry) %>% 
+  rename(planted_sp = planted) %>% 
   filter(tree %in% c(6894, 6896, 6897)) %>% 
   mutate(n_leaf = 5,
          n_tlp = 2,
@@ -579,7 +625,8 @@ sampling_ind <- sampling_ind %>%
   mutate(n_wood = ifelse(tree == 5335, 1, n_wood))
 # Jacaranda copaia
 sampling_ind <- inventory %>% 
-  select(tree, botanical, bota_code, label, dbh, geometry) %>% 
+  select(tree, botanical, bota_code, label, dbh, planted, light_expo, geometry) %>% 
+  rename(planted_sp = planted) %>%
   filter(tree %in% c(5375, 5887)) %>% 
   mutate(n_leaf = 2,
          n_tlp = 1,
@@ -604,6 +651,7 @@ and wood (*n_ind_wood*) per species.
 
 ```{r}
 sampling_sp  %>% 
+  arrange(botanical) %>% 
   flextable() %>% 
   autofit()
 write_csv(sampling_sp, file = "data/raw/Belterra_2027/sampling_sp.csv")
@@ -628,6 +676,7 @@ quarto::quarto_render(
     path = "data/raw/Belterra_2027/sampling_sp.csv"))
 file.rename("sampling_sp.pdf", "documents/Belterra_2027/sampling_sp.pdf")
 ```
+
 
 ### Individual sampling objective
 
@@ -674,18 +723,36 @@ quarto::quarto_render(
 file.rename("sampling_ind.pdf", "documents/Belterra_2027/sampling_ind.pdf")
 ```
 
-We also check the range of DBH of tree to be sampled for each species:
+We however check how many of the selected trees don't have a light exposure of 1 for each species.
+There are a few but they all are "compulsory" individuals (individuals on which we started sampling in 2025)
+
+```{r}
+sampling_ind %>% 
+  st_drop_geometry() %>% 
+  filter(light_expo !=1) %>% 
+  count(botanical, type_ind) %>% 
+  flextable() %>% 
+  autofit()
+```
+
+We also check the range of DBH of tree to be sampled for each species (grey dashed line is 25 cm which is the DHB cutoff for inclusion in the inventory, and black dashed line is set at 40 cm):
 
 ```{r}
 sampling_ind %>% 
   st_drop_geometry() %>%
-  group_by(botanical) %>% 
+  group_by(botanical, planted_sp) %>% 
   summarise(n_ind = n(),
-            DBH_min = round(min(dbh),1),
-            DBH_max = round(max(dbh),1)) %>% 
-  flextable() %>% 
-  autofit()
+            DBH_min = round(min(dbh), 1),
+            DBH_max = round(max(dbh), 1),
+            .groups = "drop") %>% 
+  ggplot(aes(y = botanical, colour = planted_sp)) + 
+  geom_linerange(aes(xmin = DBH_min, xmax = DBH_max), 
+                 linewidth = 2) +
+  geom_vline(xintercept = 25, linetype = "dashed", color = "grey") +
+  geom_vline(xintercept = 40, linetype = "dashed") +
+  labs(x = "DBH (cm)", y = NULL)
 ```
+
 
 
 ## Maps of chosen individuals
