@@ -654,7 +654,7 @@ sampling_sp  %>%
   arrange(botanical) %>% 
   flextable() %>% 
   autofit()
-write_csv(sampling_sp, file = "data/raw/Belterra_2027/sampling_sp.csv")
+write_csv(sampling_sp, file = "data/derived/Belterra_2027/sampling_sp.csv")
 ```
 
 This table is saved :
@@ -695,7 +695,7 @@ sampling_ind %>%
   slice_sample(n=10) %>% 
   flextable() %>% 
   autofit()
-write_csv(sampling_ind  %>% st_drop_geometry(), file = "data/raw/Belterra_2027/sampling_ind.csv")
+write_csv(sampling_ind  %>% st_drop_geometry(), file = "data/derived/Belterra_2027/sampling_ind.csv")
 ```
 
 This table is saved :
@@ -750,7 +750,8 @@ sampling_ind %>%
                  linewidth = 2) +
   geom_vline(xintercept = 25, linetype = "dashed", color = "grey") +
   geom_vline(xintercept = 40, linetype = "dashed") +
-  labs(x = "DBH (cm)", y = NULL)
+  labs(x = "DBH (cm)", y = NULL) + 
+  theme_bw()
 ```
 
 

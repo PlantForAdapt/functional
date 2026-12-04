@@ -1199,6 +1199,9 @@ data/derived/Belterra_2025/pngs/VIROL_6637_5.pdf-1.png
 data/derived/Belterra_2025/tlp_raw.tsv
 data/derived/Belterra_2025/traits.csv
 data/derived/Belterra_2025/traits_all_raw.csv
+data/derived/Belterra_2027
+data/derived/Belterra_2027/sampling_ind.csv
+data/derived/Belterra_2027/sampling_sp.csv
 data/derived/derived0
 data/derived/derived0/area_excluded_all.csv
 data/derived/derived0/area_excluded_summary.csv
@@ -2703,9 +2706,12 @@ data/raw/Belterra_2025/templates
 data/raw/Belterra_2025/templates/template_HYD.ods
 data/raw/Belterra_2025/templates/template_TLP.ods
 data/raw/Belterra_2025/templates/TLP_template.xlsx
+data/raw/Belterra_2027
 data/raw/geographic
 data/raw/geographic/inventory_Belterra_20260922.gpkg
 data/raw/inventory
+data/raw/inventory/inventory_Belterra_20250623.xlsx
+data/raw/inventory/inventory_Belterra_20260618.xlsx
 data/raw/inventory/inventory_Belterra_20260922.csv
-data/raw/inventory/inventory_Belterra_20260922.xlsx
+data/raw/inventory/planted_sp_Belterra_v1.xlsx
 data/README.md
