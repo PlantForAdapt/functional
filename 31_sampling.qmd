@@ -607,6 +607,8 @@ For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in th
 For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
 
 ```{r}
+sampling_ind <- sampling_ind %>% 
+  mutate(priority = "normal")
 # Copaifera reticulata
 sampling_ind <- inventory %>% 
   select(tree, botanical, bota_code, label, dbh, planted, light_expo, geometry) %>% 
@@ -616,7 +618,8 @@ sampling_ind <- inventory %>%
          n_tlp = 2,
          n_wood = 0,
          type_sp = "compl_sp",
-         type_ind = "compulsory") %>% 
+         type_ind = "compulsory",
+         priority = "low") %>% 
   rbind(sampling_ind)
 sampling_sp <- sampling_sp %>% 
   mutate(n_ind_leaf = ifelse(botanical == "Copaifera reticulata", n_ind_leaf + 3, n_ind_leaf))
@@ -632,7 +635,8 @@ sampling_ind <- inventory %>%
          n_tlp = 1,
          n_wood = 0,
          type_sp = "compl_sp",
-         type_ind = "compulsory") %>% 
+         type_ind = "compulsory",
+         priority = "low") %>% 
   rbind(sampling_ind)
 sampling_sp <- sampling_sp %>% 
   mutate(n_ind_leaf = ifelse(botanical == "Jacaranda copaia", n_ind_leaf + 2, n_ind_leaf))
@@ -650,6 +654,12 @@ and wood (*n_ind_wood*) per species.
 *n* is the number of living individuals at the last census.
 
 ```{r}
+# add family
+sampling_sp  <- inventory %>% 
+  st_drop_geometry() %>% 
+  filter(botanical %in% sampling_sp$botanical) %>% 
+  distinct(botanical,  family) %>% 
+  right_join(sampling_sp)
 sampling_sp  %>% 
   arrange(botanical) %>% 
   flextable() %>% 
@@ -659,7 +669,7 @@ write_csv(sampling_sp, file = "data/derived/Belterra_2027/sampling_sp.csv")
 
 This table is saved :
 
-* as a csv in the file `sampling_sp.csv` in the folder `data/raw/Belterra_2027`
+* as a csv in the file `sampling_sp.csv` in the folder `data/derived/Belterra_2027`
 
 * as a pdf in the file `sampling_sp.pdf` in the folder `documents/Belterra_2027` to be printed
 
@@ -673,7 +683,7 @@ quarto::quarto_render(
   quiet = TRUE,
   execute_params = list(
     table_title = "Number of individuals to sample for leaves (n_ind_leaf) and wood (n_ind_wood) per species",
-    path = "data/raw/Belterra_2027/sampling_sp.csv"))
+    path = "data/derived/Belterra_2027/sampling_sp.csv"))
 file.rename("sampling_sp.pdf", "documents/Belterra_2027/sampling_sp.pdf")
 ```
 
@@ -700,7 +710,7 @@ write_csv(sampling_ind  %>% st_drop_geometry(), file = "data/derived/Belterra_20
 
 This table is saved :
 
-* as a csv in the file `sampling_ind.csv` in the folder `data/raw/Belterra_2027`
+* as a csv in the file `sampling_ind.csv` in the folder `data/derived/Belterra_2027`
 
 * as a pdf in the file `sampling_ind.pdf` in the folder `documents/Belterra_2027` to be printed
 
@@ -719,7 +729,7 @@ quarto::quarto_render(
     type_sp indicated if this is a new species or a complement of a species sampled in 2025.
     type_ind indicate if the individual tree needs to be sampled (compulsory) or 
     is one of the individuals to choose from type_ind",
-    path = "data/raw/Belterra_2027/sampling_ind.csv"))
+    path = "data/derived/Belterra_2027/sampling_ind.csv"))
 file.rename("sampling_ind.pdf", "documents/Belterra_2027/sampling_ind.pdf")
 ```
 
