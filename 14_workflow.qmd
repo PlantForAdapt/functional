@@ -8,7 +8,7 @@ Print enough field sheets, sampling objective and maps for wood core sample coll
 
 XLSX: [field_sheet.xlsx](documents/field_sheet.xlsx)
 
-PDF: [field_sheet.pdf](documents/field_sheet.pdf) [TO DO: update if agreement on the xlsx]{style="color: red;"}
+PDF: [field_sheet.pdf](documents/field_sheet.pdf)
 
 **Species codes**
 
