@@ -25,9 +25,9 @@ The maps should be printed on several pages (in acrobat reader, choose the optio
 
 `sampling_ind.pdf`: give the list of individuals to sample for leaves and wood per species, as a ready to print pdf
 
-`map_leaf.pdf`: map of the individuals to sample for leaves 
+`map_leaf_big.pdf`: map of the individuals to sample for leaves on several pages
 
-`map_wood.pdf`: map of the individuals to sample for wood cores
+`map_wood_big.pdf`: map of the individuals to sample for wood cores on several pages
 
 <!-- TO DO -->
 maps of the trees.
