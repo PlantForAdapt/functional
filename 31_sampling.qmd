@@ -770,60 +770,132 @@ sampling_ind %>%
 
 The maps are saved in `documents/Belterra_2027` to be printed.
 
+For each map, we save two versions:
+
+* one that fit on a single page (`map_leaf.pdf` and `map_wood.pdf`) (this is the one shown here)
+
+* one that will be printed on 4 pages with a 5% overlap (`map_leaf_big.pdf` and `map_wood_big.pdf`)
+
 ```{r}
-shapes_map <- c("compulsory" = 16, optional = 1)
+shapes_map <- c("compulsory" = 16, "optional" = 1)
+```
+
+```{r}
+# to split the maps in 4 pages
+percent_overlap <- 0.05
+bound <- sampling_ind %>% 
+  mutate(x = st_coordinates(geometry)[, 1],
+         y = st_coordinates(geometry)[, 2]) %>% 
+  summarise(range_x = max(x) - min(x),
+            min_x = min(x) - range_x * percent_overlap,
+            max_x = max(x) + range_x * percent_overlap,
+            cut_x_1 = min(x) + range_x /2 + range_x * percent_overlap,
+            cut_x_2 = min(x) + range_x /2 - range_x * percent_overlap,
+            range_y = max(y) - min(y),
+            min_y = min(y) - range_y * percent_overlap,
+            max_y = max(y) + range_y * percent_overlap,
+            cut_y_1 = min(y) + range_y /2 + range_y * percent_overlap,
+            cut_y_2 = min(y) + range_y /2 - range_y * percent_overlap)
+
+windows <- tibble::tribble(
+  ~page, ~min_x,         ~max_x,         ~min_y,         ~max_y,
+  "1.1", bound$min_x,   bound$cut_x_1, bound$min_y,   bound$cut_y_1,
+  "1.2", bound$min_x,   bound$cut_x_1, bound$cut_y_2, bound$max_y,
+  "2.1", bound$cut_x_2, bound$max_x,   bound$min_y,   bound$cut_y_1,
+  "2.2", bound$cut_x_2, bound$max_x,   bound$cut_y_2, bound$max_y)
+```
+
+```{r}
+# function that works for the map on 1 or several pages
+func_map <- function(data_ind, title, limits) {
+  data_ind <- data_ind %>% 
+    filter(x >= limits$min_x, x <= limits$max_x, y >= limits$min_y, y <= limits$max_y)
+  ggplot() +
+  geom_sf(data = path, col = "grey") +
+  geom_sf(data = data_ind, 
+          aes(shape = type_ind)) +
+  ggrepel::geom_text_repel(
+      data = data_ind,
+      aes(label = label, geometry = geometry),
+      stat = "sf_coordinates",
+      size = 2, max.overlaps = 20) +
+    scale_shape_manual(values = shapes_map, name = "Type") +
+    coord_sf(xlim = c(limits$min_x, limits$max_x), ylim = c(limits$min_y, limits$max_y), expand = FALSE) +
+  ggtitle(title) +
+  theme_bw() +
+  theme(axis.title = element_blank(), axis.text = element_blank(),
+        axis.ticks = element_blank(), axis.line = element_blank()) +
+  theme(legend.position = "bottom")
+}
 ```
 
 
 ### For leaf samples
 
 ```{r}
-ind_leaf <- filter(sampling_ind, n_leaf>0)
-map_leaf <- ggplot() +
-  geom_sf(data = path, col = "grey") +
-  geom_sf(data = ind_leaf, 
-          aes(shape = type_ind)) +
-  ggrepel::geom_text_repel(
-      data = ind_leaf,
-      aes(label = label, geometry = geometry),
-      stat = "sf_coordinates",
-      size = 2, max.overlaps = 20) +
-  scale_shape_manual(values = shapes_map, name = "Type") +
-  ggtitle("Sampling of leaves") +
-  theme_bw() +
-  theme(axis.title = element_blank(), axis.text = element_blank(),
-        axis.ticks = element_blank(), axis.line = element_blank()) +
-  theme(legend.position = "bottom")
+ind_leaf <- filter(sampling_ind, n_leaf>0) %>% 
+  mutate(x = st_coordinates(geometry)[, 1],
+         y = st_coordinates(geometry)[, 2])
+map_leaf <- func_map(data_ind = ind_leaf, title = "Sampling of leaves", limits = bound)
 ggsave(map_leaf, file = "documents/Belterra_2027/map_leaf.pdf",
        width = 420, height = 297, unit = 'mm', dpi = 300)
 map_leaf
 ```
 
 
+```{r}
+#| message: false
+# map splited
+map_leaf_1.1 <- func_map(data_ind = ind_leaf, title = "Sampling of leaves 1.1", 
+                         limits = filter(windows, page == "1.1"))
+map_leaf_1.2 <- func_map(data_ind = ind_leaf, title = "Sampling of leaves 1.2", 
+                         limits = filter(windows, page == "1.2"))
+map_leaf_2.1 <- func_map(data_ind = ind_leaf, title = "Sampling of leaves 2.1", 
+                         limits = filter(windows, page == "2.1"))
+map_leaf_2.2 <- func_map(data_ind = ind_leaf, title = "Sampling of leaves 2.2", 
+                         limits = filter(windows, page == "2.2"))
+
+pdf("documents/Belterra_2027/map_leaf_big.pdf", width = 8, height = 6)
+print(map_leaf_1.1)
+print(map_leaf_1.2)
+print(map_leaf_2.1)
+print(map_leaf_2.2)
+dev.off()
+```
+
+
+
 ### For wood samples
 
 ```{r}
-ind_wood <- filter(sampling_ind, n_wood>0)
-map_wood <- ggplot() +
-  geom_sf(data = path, col = "grey") +
-  geom_sf(data = ind_wood, 
-          aes(shape = type_ind)) +
-  ggrepel::geom_text_repel(
-      data = ind_wood,
-      aes(label = label, geometry = geometry),
-      stat = "sf_coordinates",
-      size = 2, max.overlaps = 20) +
-  scale_shape_manual(values = shapes_map, name = "Type") +
-  ggtitle("Sampling of wood cores") +
-  theme_bw() +
-  theme(axis.title = element_blank(), axis.text = element_blank(),
-        axis.ticks = element_blank(), axis.line = element_blank()) +
-  theme(legend.position = "bottom")
+ind_wood <- filter(sampling_ind, n_wood>0) %>% 
+  mutate(x = st_coordinates(geometry)[, 1],
+         y = st_coordinates(geometry)[, 2])
+map_wood <- func_map(data_ind = ind_wood, title = "Sampling of wood cores", limits = bound)
 ggsave(map_leaf, file = "documents/Belterra_2027/map_wood.pdf",
        width = 420, height = 297, unit = 'mm', dpi = 300)
 map_wood
 ```
 
+```{r}
+#| message: false
+# map splited
+map_wood_1.1 <- func_map(data_ind = ind_wood, title = "Sampling of wood 1.1", 
+                         limits = filter(windows, page == "1.1"))
+map_wood_1.2 <- func_map(data_ind = ind_wood, title = "Sampling of wood 1.2", 
+                         limits = filter(windows, page == "1.2"))
+map_wood_2.1 <- func_map(data_ind = ind_wood, title = "Sampling of wood 2.1", 
+                         limits = filter(windows, page == "2.1"))
+map_wood_2.2 <- func_map(data_ind = ind_wood, title = "Sampling of wood 2.2", 
+                         limits = filter(windows, page == "2.2"))
+
+pdf("documents/Belterra_2027/map_wood_big.pdf", width = 8, height = 6)
+print(map_wood_1.1)
+print(map_wood_1.2)
+print(map_wood_2.1)
+print(map_wood_2.2)
+dev.off()
+```
 
 ## Wood cores that need to be re-sampled (not good quality)
 
