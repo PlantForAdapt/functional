@@ -712,6 +712,80 @@ sampling_ind %>%
   theme_bw()
 ```
 
+## Functional representativeness
+
+```{r}
+#| message: false
+#| warning: false
+lma_codes <- c(3056, 4083, 3086, 3115, 3116, 3117)
+la_codes <- c(3058, 3114, 3108, 3110, 3112, 3109, 3111, 3113)
+n_codes <- c(660, 14)
+p_codes <- c(58, 15)
+wsg_codes <- c(4, 3764)
+tlp_codes <- 3468
+all_codes <- c(
+  lma_codes,
+  la_codes,
+  n_codes,
+  p_codes,
+  wsg_codes,
+  tlp_codes
+)
+try <- read_tsv("data/raw/species/40982_29042025105444/40982.txt") |> 
+  filter(TraitID %in% all_codes) |> 
+  filter(AccSpeciesName %in% unique(inventory$botanical)) |> 
+  mutate(value = ifelse(TraitID %in% tlp_codes, as.numeric(OrigValueStr),
+                        StdValue
+  )) %>%
+  select(-OrigValueStr, -StdValue) %>%
+  rename(
+    species = AccSpeciesName,
+    id = TraitID,
+    trait = TraitName,
+  ) %>%
+  mutate(trait = ifelse(id %in% lma_codes, "LMA", trait)) %>%
+  mutate(trait = ifelse(id %in% la_codes, "leafarea", trait)) %>%
+  mutate(trait = ifelse(id %in% n_codes, "Nmass", trait)) %>%
+  mutate(trait = ifelse(id %in% p_codes, "Pmass", trait)) %>%
+  mutate(trait = ifelse(id %in% wsg_codes, "wsg", trait)) %>%
+  mutate(trait = ifelse(id %in% tlp_codes, "tlp", trait)) %>%
+  select(-id) |> 
+  group_by(species, trait) |> 
+  summarise(value = mean(value, na.rm = TRUE)) |> 
+  mutate(sampled = (species %in% sampling_sp$botanical))
+ggplot(try, aes(1, value, fill = sampled)) +
+  geom_boxplot() +
+  facet_wrap(~ trait, scales = "free_y") +
+  theme_bw() +
+  xlab("") + ylab("") +
+  ggtitle(paste(length(unique(try$species)), "species"),
+          paste(length(unique(filter(try, sampled)$species)), "sampled species"))
+```
+
+```{r}
+#| message: false
+#| warning: false
+library(ggfortify)
+pca_data <- try |> 
+  ungroup() |> 
+  pivot_wider(names_from = trait, values_from = value) |> 
+  na.omit()
+autoplot(
+  princomp(select(pca_data, -species, -sampled), cor = TRUE),
+  data = pca_data, color = "sampled",
+  loadings.label.size = 6,
+  loadings.label.colour = "red", loadings.label.vjust = 1.1,
+  loadings.label.repel = TRUE,
+  loadings = TRUE, loadings.label = TRUE, loadings.colour = "red"
+) +
+  coord_equal() +
+  geom_hline(aes(yintercept = 0), col = "black", linetype = "dotted") +
+  geom_vline(aes(xintercept = 0), col = "black", linetype = "dotted") +
+  theme_bw() +
+  ggtitle(paste(length(unique(pca_data$species)), "species"),
+          paste(length(unique(filter(pca_data, sampled)$species)), "sampled species"))
+```
+
 ## Maps of chosen individuals
 
 The maps are saved in `documents/Belterra_2027` to be printed.
