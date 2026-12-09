@@ -8,7 +8,6 @@ library(flextable)
 library(scales)
 ```
 
-
 ```{r data}
 #| message: false
 # inventory
@@ -49,28 +48,19 @@ inventory <- inventory %>%
 n_tree_tot <- length(unique(inventory$tree))
 ```
 
-These sampling choices are made considering the inventory data of the 22/09/2026.
-This inventory contains `r n_tree_tot` individuals <!-- one duplicaed tree ID but for pinus --> .
-For multistemed trees, we consider only the DBH of the bigger stem.
+These sampling choices are made considering the inventory data of the 22/09/2026. This inventory contains `r n_tree_tot` individuals <!-- one duplicaed tree ID but for pinus --> . For multistemed trees, we consider only the DBH of the bigger stem.
 
-Unlike in 2025, the sampling is decided based on the botanical names
-(as identification as occurred since). 
-There are `r n_distinct(inventory$botanical, na.rm=TRUE)` different species,
-with `r inventory %>% filter(is.na(botanical)) %>% nrow()` unidentified tree.
-We add a botanical code using the two first letters of the genus and species.
-We also add a label using the botanical code and the tree ID, that will be used for sampling.
-*NB: in the field, only the tree ID is displayed on the trees.*
+Unlike in 2025, the sampling is decided based on the botanical names (as identification as occurred since). There are `r n_distinct(inventory$botanical, na.rm=TRUE)` different species, with `r inventory %>% filter(is.na(botanical)) %>% nrow()` unidentified tree. We add a botanical code using the two first letters of the genus and species. We also add a label using the botanical code and the tree ID, that will be used for sampling. *NB: in the field, only the tree ID is displayed on the trees.*
 
 In the inventory, there is a tree-by-tree information on light exposure (illuminação) with 1 for full exposure, 2 for intermediate exposure and 3 for full shade.
 
-We also use 
+We also use
 
-* the version 1 of cleaned leaf trait data from [field campaign of 2025](20_belterra25/26_junction)
+- the version 1 of cleaned leaf trait data from [field campaign of 2025](20_belterra25/26_junction)
 
-* the list of the wood core taken in 2025. *NB: some cores may not be measured if Romain thinks they are not good enough. We will revise all the wood core with Romain on the first day of fieldwork, and add the trees with bad quality core to the sampling objective*. 
+- the list of the wood core taken in 2025. *NB: some cores may not be measured if Romain thinks they are not good enough. We will revise all the wood core with Romain on the first day of fieldwork, and add the trees with bad quality core to the sampling objective*.
 
-* the list of planted species made from Jessica's report and validated with her
-
+- the list of planted species made from Jessica's report and validated with her
 
 ```{r}
 #| message: false
@@ -117,27 +107,21 @@ inventory <- inventory %>%
   left_join(planted)
 ```
 
-
 ## Objective
 
 The functional traits will be used to:
 
-* characterize the ecological strategies of native tree species in order to explain species demography and response to climate (T1.1)
+- characterize the ecological strategies of native tree species in order to explain species demography and response to climate (T1.1)
 
-* predict the outcome of species interactions on tree performances under drought (T2.1)
+- predict the outcome of species interactions on tree performances under drought (T2.1)
 
-For the first objectives, we can focus in the planted species, 
-but for the second, covering as much as possible the diversity of all species (planted or naturally regenerating) is important.
-We will therefore aim to sample  all the planted species, and non-planted species representing the highest proportion of the stem number that we can achieve.
+For the first objectives, we can focus in the planted species, but for the second, covering as much as possible the diversity of all species (planted or naturally regenerating) is important. We will therefore aim to sample all the planted species, and non-planted species representing the highest proportion of the stem number that we can achieve.
 
-We will sample on minimum of 5 trees per species and per sites to account for intraspecific variability. 
-However, to minimise the effect of ontogentic trait variations, we will standardise this by sampling on the biggest individuals (as a proxy for the tallest).
+We will sample on minimum of 5 trees per species and per sites to account for intraspecific variability. However, to minimise the effect of ontogentic trait variations, we will standardise this by sampling on the biggest individuals (as a proxy for the tallest).
 
-The traits to measure are listed on this [page](11_traits), on 5 leaves per individual, except for TLP for which we take only two leaves and [Gmin (TO DO: decide how much species, trees and leaves we want to sample on, and how we want to complement the campaign of 2025)]{style="color: red;"}.
-For wood density, we take two wood cores per individual.
+The traits to measure are listed on this [page](11_traits), on 5 leaves per individual, except for TLP for which we take only two leaves and [Gmin (TO DO: decide how much species, trees and leaves we want to sample on, and how we want to complement the campaign of 2025)]{style="color: red;"}. For wood density, we take two wood cores per individual.
 
 This second field campaign in Belterra aims at complementing the [field campaign of 2025](20_belterra25).
-
 
 ## Maps of all species
 
@@ -153,7 +137,6 @@ ggplot() +
   theme_bw() + 
   theme(legend.position = "none")
 ```
-
 
 Maps of planted species versus non planted (*NB: the information is at the species level and not available at the tree level*):
 
@@ -216,11 +199,9 @@ abd <- inventory %>%
             .default = "none"))
 ```
 
-
 ### Planted
 
-The graph below show the abundance of native species that were planted (red dashed line indicates a number of individuals currently alive of 50).
-As the exotic species are not mixed with the native ones, we don't consider them (even for studying the neighbourhood) so we won't sample them.
+The graph below show the abundance of native species that were planted (red dashed line indicates a number of individuals currently alive of 50). As the exotic species are not mixed with the native ones, we don't consider them (even for studying the neighbourhood) so we won't sample them.
 
 ```{r}
 abd %>% 
@@ -235,6 +216,7 @@ abd %>%
   geom_vline(xintercept=50, linetype = "dashed", linewidth = 0.5, col = "red") + 
   theme_minimal()
 ```
+
 ```{r}
 # create a table of species to sample
 sampling_sp <- abd %>% 
@@ -245,14 +227,13 @@ sampling_sp <- abd %>%
          n_ind_wood = 5)
 ```
 
-> Proposition 1:
-Sample all the native species that were planted, that currently have at least 50 living individuals and that were not sampled in 2025.
+> Proposition 1: Sample all the native species that were planted, that currently have at least 50 living individuals and that were not sampled in 2025.
 
 **NB** *Manilkara huberi* was planted and had a lot of survivors but they remained small and the majority of them are still under 25 cm DBH.
 
 > Proposition 1 bis: we add *Manilkara huberi* to the species to sample on.
 
-This concerns the `r nrow(sampling_sp)` following species (n_ind_leaf/wood is the number of individuals to sample for leaf/wood, while n is the total number of living trees) : 
+This concerns the `r nrow(sampling_sp)` following species (n_ind_leaf/wood is the number of individuals to sample for leaf/wood, while n is the total number of living trees) :
 
 ```{r}
 sampling_sp %>% 
@@ -271,7 +252,6 @@ abd %>%
   autofit()
 ```
 
-
 ### Non-planted
 
 ```{r}
@@ -279,10 +259,7 @@ abd %>%
 cutoff_prop <- abd %>% filter(cum_prop > 0.9) %>% slice_max(n) %>% pull(n)
 ```
 
-
-The graph below show the abundance of species that were not planted: red dashed line indicates a number of individuals currently alive of 50 and the purple dashed line indicates a cut-off corresponding to a cumulative proportion of trees of 90%.
-We assume that all the non-planted species are native (confirmed by Lucas and Jessica).
-
+The graph below show the abundance of species that were not planted: red dashed line indicates a number of individuals currently alive of 50 and the purple dashed line indicates a cut-off corresponding to a cumulative proportion of trees of 90%. We assume that all the non-planted species are native (confirmed by Lucas and Jessica).
 
 ```{r}
 abd %>% 
@@ -299,7 +276,6 @@ abd %>%
   theme_minimal()
 ```
 
-
 ```{r}
 # create a table of species to sample
 sampling_no_plant <- abd %>% 
@@ -310,16 +286,13 @@ sampling_no_plant <- abd %>%
 sampling_sp <- rbind(sampling_sp, sampling_no_plant)
 ```
 
-> Proposition 2:
-Sample all the non-planted species that currently have at least 50 living individuals and that were not sampled in 2025.
-This concerns the `r nrow(sampling_no_plant)` following species : 
+> Proposition 2: Sample all the non-planted species that currently have at least 50 living individuals and that were not sampled in 2025. This concerns the `r nrow(sampling_no_plant)` following species :
 
 ```{r}
 sampling_no_plant %>% 
   flextable() %>% 
   autofit()
 ```
-
 
 *We could consider lowering the cutoff of 50, the 5 most abundant ones with less than 50 tress are the following:*
 
@@ -331,13 +304,9 @@ abd %>%
   autofit()
 ```
 
-
 ### Choice of the individuals to sample on for these selected species
 
-As the targeted number of individuals per species is 5, 
-we pre-select the 10 biggest individuals of the selected species that
-have a crown light exposure of 1 (the more exposed category)
-to have a bit of flexibility in the choice of the individuals.
+As the targeted number of individuals per species is 5, we pre-select the 10 biggest individuals of the selected species that have a crown light exposure of 1 (the more exposed category) to have a bit of flexibility in the choice of the individuals.
 
 ```{r}
 sampling_ind <- inventory %>% 
@@ -356,8 +325,7 @@ sampling_ind <- inventory %>%
 # 121 as two trees with the same DBH
 ```
 
-Light exposure is the first criteria, before the high DBH criteria. 
-We however check if some selected trees don't have a light exposure of 1:
+Light exposure is the first criteria, before the high DBH criteria. We however check if some selected trees don't have a light exposure of 1:
 
 ```{r}
 sampling_ind %>% 
@@ -369,8 +337,7 @@ sampling_ind %>%
 
 ## Complementing 2025 campaign
 
-> Proposition 3: we complement all the species that have been sampled in 2025, no matter how many living individuals they have, to have a full dataset. 
-We complement both species with not enought individuals, and individuals with not enought leaves or wood cores.
+> Proposition 3: we complement all the species that have been sampled in 2025, no matter how many living individuals they have, to have a full dataset. We complement both species with not enought individuals, and individuals with not enought leaves or wood cores.
 
 ### Not enough individuals
 
@@ -422,7 +389,7 @@ sampling_suppl %>%
   autofit()
 ```
 
-For these species that don't have enough individuals, we select in priorities the individuals on which we have some measurements (leaf or wood), otherwise we select the 8 bigger ones among the trees that have a crown light exposure of 1 (the more exposed category): 
+For these species that don't have enough individuals, we select in priorities the individuals on which we have some measurements (leaf or wood), otherwise we select the 8 bigger ones among the trees that have a crown light exposure of 1 (the more exposed category):
 
 ```{r}
 # species that need some indiv for leaves but nothing wood:
@@ -511,8 +478,7 @@ sampling_supl_ind <- rbind(sampling_supl1, sampling_supl2, sampling_supl3.1, sam
 sampling_ind <- rbind(sampling_ind, sampling_supl_ind)  
 ```
 
-Light exposure is the first criteria, before the high DBH criteria. 
-We however check if some selected trees don't have a light exposure of 1:
+Light exposure is the first criteria, before the high DBH criteria. We however check if some selected trees don't have a light exposure of 1:
 
 ```{r}
 sampling_supl_ind %>% 
@@ -523,12 +489,11 @@ sampling_supl_ind %>%
   autofit()
 ```
 
-We have some, but they are all "compulsory" individuals, meaning that we already have some measurements for these individuals from 2025.
-We therefore keep these individuals.
+We have some, but they are all "compulsory" individuals, meaning that we already have some measurements for these individuals from 2025. We therefore keep these individuals.
 
 ### Not enough leaves or wood core
 
-Mean number of leaves with a valid trait measurement per individuals, calculated across individuals with at least one valid leaf trait measurement, per species and per trait: 
+Mean number of leaves with a valid trait measurement per individuals, calculated across individuals with at least one valid leaf trait measurement, per species and per trait:
 
 ```{r}
 meas_leaf <- inventory %>%
@@ -577,11 +542,9 @@ meas_core %>%
   autofit()
 ```
 
-
 Based on an arbitrary threshold of at least 4 leaves and 1.6 cores per individuals across the individuals of a species, we could consider re-sampling on *Copaifera reticulata* and *Jacaranda copaia* for leaves and *Dipteryx odorata* for wood.
 
-For *Caryocar villosum*, we already decided to sample 5 new individuals for leaves in the previous step.
-We also have decided not to sample *Enterolobium schuburkii* and *Robrichia schomburgkii* that have very little individuals and very little samples taken in 2025.
+For *Caryocar villosum*, we already decided to sample 5 new individuals for leaves in the previous step. We also have decided not to sample *Enterolobium schuburkii* and *Robrichia schomburgkii* that have very little individuals and very little samples taken in 2025.
 
 ```{r}
 inventory %>%
@@ -601,10 +564,7 @@ inventory %>%
   autofit()
 ```
 
-> Proposition 5: 
-For *Copaifera reticulata*, we already plan to sample 5 leaves on tree 6910 in the previous step. We will also sample 5 leaves on trees 6894, 6896, 6897.
-For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in the previous step, we will also sample an additional wood core on this tree. Four additional trees will be fully sampled for wood and leaves.
-For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
+> Proposition 5: For *Copaifera reticulata*, we already plan to sample 5 leaves on tree 6910 in the previous step. We will also sample 5 leaves on trees 6894, 6896, 6897. For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in the previous step, we will also sample an additional wood core on this tree. Four additional trees will be fully sampled for wood and leaves. For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
 
 ```{r}
 sampling_ind <- sampling_ind %>% 
@@ -642,16 +602,11 @@ sampling_sp <- sampling_sp %>%
   mutate(n_ind_leaf = ifelse(botanical == "Jacaranda copaia", n_ind_leaf + 2, n_ind_leaf))
 ```
 
-
 ## Sampling objective for leaves and wood
 
 ### Species sampling objective
 
-The sampling counts `r sum(sampling_sp$n_ind_leaf)` trees for leaves 
-and `r sum(sampling_sp$n_ind_wood)` for wood, from `r nrow(sampling_sp)` species.
-The table below gives the number of individuals to sample for leaves (*n_ind_leaf*) 
-and wood (*n_ind_wood*) per species.
-*n* is the number of living individuals at the last census.
+The sampling counts `r sum(sampling_sp$n_ind_leaf)` trees for leaves and `r sum(sampling_sp$n_ind_wood)` for wood, from `r nrow(sampling_sp)` species. The table below gives the number of individuals to sample for leaves (*n_ind_leaf*) and wood (*n_ind_wood*) per species. *n* is the number of living individuals at the last census.
 
 ```{r}
 # add family
@@ -669,9 +624,9 @@ write_csv(sampling_sp, file = "data/derived/Belterra_2027/sampling_sp.csv")
 
 This table is saved :
 
-* as a csv in the file `sampling_sp.csv` in the folder `data/derived/Belterra_2027`
+- as a csv in the file `sampling_sp.csv` in the folder `data/derived/Belterra_2027`
 
-* as a pdf in the file `sampling_sp.pdf` in the folder `documents/Belterra_2027` to be printed
+- as a pdf in the file `sampling_sp.pdf` in the folder `documents/Belterra_2027` to be printed
 
 ```{r}
 #| output: false
@@ -687,15 +642,9 @@ quarto::quarto_render(
 file.rename("sampling_sp.pdf", "documents/Belterra_2027/sampling_sp.pdf")
 ```
 
-
 ### Individual sampling objective
 
-We also save a table of each individuals to be sampled, giving the number of leaf (*n_leaf*), 
-number of tlp measurment (*n_tlp*) and number of wood cores to sample (*n_wood*).
-*label* is the code to use when collecting the individuals.
-*type_sp* indicated if this is a new species or a complement of a species sampled in 2025.
-*type_ind* indicate if the individual tree needs to be sampled (compulsory) or 
-is one of the individuals to choose from *type_ind*.
+We also save a table of each individuals to be sampled, giving the number of leaf (*n_leaf*), number of tlp measurment (*n_tlp*) and number of wood cores to sample (*n_wood*). *label* is the code to use when collecting the individuals. *type_sp* indicated if this is a new species or a complement of a species sampled in 2025. *type_ind* indicate if the individual tree needs to be sampled (compulsory) or is one of the individuals to choose from *type_ind*.
 
 Here, just show a few random lines:
 
@@ -710,9 +659,9 @@ write_csv(sampling_ind  %>% st_drop_geometry(), file = "data/derived/Belterra_20
 
 This table is saved :
 
-* as a csv in the file `sampling_ind.csv` in the folder `data/derived/Belterra_2027`
+- as a csv in the file `sampling_ind.csv` in the folder `data/derived/Belterra_2027`
 
-* as a pdf in the file `sampling_ind.pdf` in the folder `documents/Belterra_2027` to be printed
+- as a pdf in the file `sampling_ind.pdf` in the folder `documents/Belterra_2027` to be printed
 
 ```{r}
 #| output: false
@@ -733,8 +682,7 @@ quarto::quarto_render(
 file.rename("sampling_ind.pdf", "documents/Belterra_2027/sampling_ind.pdf")
 ```
 
-We however check how many of the selected trees don't have a light exposure of 1 for each species.
-There are a few but they all are "compulsory" individuals (individuals on which we started sampling in 2025)
+We however check how many of the selected trees don't have a light exposure of 1 for each species. There are a few but they all are "compulsory" individuals (individuals on which we started sampling in 2025)
 
 ```{r}
 sampling_ind %>% 
@@ -764,17 +712,15 @@ sampling_ind %>%
   theme_bw()
 ```
 
-
-
 ## Maps of chosen individuals
 
 The maps are saved in `documents/Belterra_2027` to be printed.
 
 For each map, we save two versions:
 
-* one that fit on a single page (`map_leaf.pdf` and `map_wood.pdf`) (this is the one shown here)
+- one that fit on a single page (`map_leaf.pdf` and `map_wood.pdf`) (this is the one shown here)
 
-* one that will be printed on 4 pages with a 5% overlap (`map_leaf_big.pdf` and `map_wood_big.pdf`)
+- one that will be printed on 4 pages with a 5% overlap (`map_leaf_big.pdf` and `map_wood_big.pdf`)
 
 ```{r}
 shapes_map <- c("compulsory" = 16, "optional" = 1)
@@ -829,7 +775,6 @@ func_map <- function(data_ind, title, limits) {
 }
 ```
 
-
 ### For leaf samples
 
 ```{r}
@@ -841,7 +786,6 @@ ggsave(map_leaf, file = "documents/Belterra_2027/map_leaf.pdf",
        width = 420, height = 297, unit = 'mm', dpi = 300)
 map_leaf
 ```
-
 
 ```{r}
 #| message: false
@@ -862,8 +806,6 @@ print(map_leaf_2.1)
 print(map_leaf_2.2)
 dev.off()
 ```
-
-
 
 ### For wood samples
 
@@ -897,9 +839,46 @@ print(map_wood_2.2)
 dev.off()
 ```
 
+## GPS files for chosen individuals
+
+> To be tested at home with my GPS.
+
+### Background
+
+```{r}
+roads <- read_sf(spat_file, "EstradasdoPPesquisa")
+path <- read_sf(spat_file, "TrilhaParqPesq")
+bind_rows(roads, path) |> 
+  st_transform(4326) |>
+  select(geom) |> 
+  st_write("documents/Belterra_2027/roads_paths.gpx",
+           delete_dsn = TRUE)
+```
+
+### For leaf samples
+
+```{r}
+inventory |> 
+  filter(tree %in% ind_leaf$tree) |> 
+  st_transform(4326) |>
+  select(geometry) |> 
+  st_write("documents/Belterra_2027/ind_leaf.gpx",
+           delete_dsn = TRUE)
+```
+
+### For wood samples
+
+```{r}
+inventory |> 
+  filter(tree %in% ind_wood$tree) |> 
+  st_transform(4326) |>
+  select(geometry) |> 
+  st_write("documents/Belterra_2027/ind_wood.gpx",
+           delete_dsn = TRUE)
+```
+
 ## Wood cores that need to be re-sampled (not good quality)
 
 [To do in the first day of fieldwork based on a visual assessment of the core to check that their quality is suffisient to measure WD]{style="color: red;"}
 
 update the sampling_sp and sampling_ind manually, and update the maps.
-
