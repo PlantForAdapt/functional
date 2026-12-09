@@ -1,0 +1,59 @@
+# Field organisation {.unnumbered}
+
+Fieldwork from 17 to 29 Januray 2027
+
+## Programme
+
+| Date | Day | Field | Lab | Notes |
+|---------------|---------------|---------------|---------------|---------------|
+| Sun 17/01 | \- | Sort 2025 wood cores, update sampling | \- | Everyone arrives (latest); rent car |
+| Mon 18/01 | 1 | Travel to Belterra; first samples together (bigshot training, morning); leaf collection | Install and test lab and test Gmin |  |
+| Tue 19/01 | 2 | Leaf collection | Lab training (morning); measure day 1 leaves; test Gmin |  |
+| Wed 20/01 | 3 | Leaf collection | Measure day 2 leaves; Gmin? |  |
+| Thu 21/01 | 4 | Leaf collection | Measure day 3 leaves; Gmin? |  |
+| Fri 22/01 | 5 | Leaf collection | Measure day 4 leaves; weigh dry leaves day 1\*; Gmin? |  |
+| Sat 23/01 | 6 | Wood core sampling (how many corers?) | Measure day 5 leaves; weigh dry leaves day 2\* |  |
+| Sun 24/01 | 7 | \- | \- | Break |
+| Mon 25/01 | 8 | Leaf collection; wood core sampling | Gmin?; weigh dry leaves days 3 and 4\* |  |
+| Tue 26/01 | 9 | Leaf collection | Measure day 8 leaves; Gmin?; weigh dry leaves day 5\* |  |
+| Wed 27/01 | 10 | Leaf collection | Measure day 9 leaves; Gmin? |  |
+| Thu 28/01 | 11 | Wood core sampling | Measure day 10 leaves; Gmin?; weigh dry leaves day 8\* | Romain and Maxime depart; start packing |
+| Fri 29/01 | 12 | \- | \- | Pack in the morning; discussion with students and UFOPA prof in Santarem? |
+
+## Participants
+
+* Larisse Cruz (UnB)
+
+* Géraldine Derroire (CIRAD-UnB)
+
+* Maxime Duthoit (CIRAD)
+
+* Romain Lehnebach (CIRAD)
+
+* Lucas Mazzei (EMBRAPA)
+
+* Jessica Reis (EMBRAPA)
+
+* Sylvain Schmitt (CIRAD-INPA)
+
+* Jonas Souza (UnB)
+
+* Rozenn (CIRAD)
+
+## Teams
+
+* Lab
+
+  * tlp: 1 person
+  
+  * Gmin: automated once set up
+  
+  * fresh measurements (weight, thickness and scan): 1 to 3 people
+  
+  * dry measurement: 1 person (distinct days)
+  
+* Field
+
+  * leaf collection: 3 to 4 people
+  
+  * wood collection: 2 people (distinct days)
