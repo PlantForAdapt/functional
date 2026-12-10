@@ -227,11 +227,11 @@ sampling_sp <- abd %>%
          n_ind_wood = 5)
 ```
 
-> Proposition 1: Sample all the native species that were planted, that currently have at least 50 living individuals and that were not sampled in 2025.
+> We will, sample all the native species that were planted, that currently have at least 50 living individuals and that were not sampled in 2025.
 
 **NB** *Manilkara huberi* was planted and had a lot of survivors but they remained small and the majority of them are still under 25 cm DBH.
 
-> Proposition 1 bis: we add *Manilkara huberi* to the species to sample on.
+> We add *Manilkara huberi* to the species to sample on.
 
 This concerns the `r nrow(sampling_sp)` following species (n_ind_leaf/wood is the number of individuals to sample for leaf/wood, while n is the total number of living trees) :
 
@@ -286,7 +286,7 @@ sampling_no_plant <- abd %>%
 sampling_sp <- rbind(sampling_sp, sampling_no_plant)
 ```
 
-> Proposition 2: Sample all the non-planted species that currently have at least 50 living individuals and that were not sampled in 2025. This concerns the `r nrow(sampling_no_plant)` following species :
+> We will sample all the non-planted species that currently have at least 50 living individuals and that were not sampled in 2025. This concerns the `r nrow(sampling_no_plant)` following species :
 
 ```{r}
 sampling_no_plant %>% 
@@ -337,7 +337,7 @@ sampling_ind %>%
 
 ## Complementing 2025 campaign
 
-> Proposition 3: we complement all the species that have been sampled in 2025, no matter how many living individuals they have, to have a full dataset. We complement both species with not enought individuals, and individuals with not enought leaves or wood cores.
+> We complement all the species that have been sampled in 2025, no matter how many living individuals they have, to have a full dataset. We complement both species with not enought individuals, and individuals with not enought leaves or wood cores.
 
 ### Not enough individuals
 
@@ -370,7 +370,9 @@ meas_ind %>%
 
 *NB: Vochysia maxima has 10 individuals because it was sampled under two different vernacular names.*
 
-> Proposition 4: although we want to complement all the species that have been sampled in 2025, we choose not to sample *Enterolobium schuburkii* and *Robrichia schomburgkii* that have very little individuals and very little samples taken in 2025:
+> Although we want to complement all the species that have been sampled in 2025, we choose not to sample *Enterolobium schuburkii* and *Robrichia schomburgkii* that have very little individuals and very little samples taken in 2025:
+*NB*: *Enterolobium schuburkii* is actually *Enterolobium schomburgkii* which accepted name is *Robrichia schomburgkii*.
+But the conclusion doesn't change, as the number of individuals remains low.
 
 ```{r}
 sampling_suppl <- meas_ind %>% 
@@ -564,7 +566,7 @@ inventory %>%
   autofit()
 ```
 
-> Proposition 5: For *Copaifera reticulata*, we already plan to sample 5 leaves on tree 6910 in the previous step. We will also sample 5 leaves on trees 6894, 6896, 6897. For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in the previous step, we will also sample an additional wood core on this tree. Four additional trees will be fully sampled for wood and leaves. For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
+> For *Copaifera reticulata*, we already plan to sample 5 leaves on tree 6910 in the previous step. We will also sample 5 leaves on trees 6894, 6896, 6897. For *Dipteryx odorata*, we already planned to sample 5 leaves on tree 5335 in the previous step, we will also sample an additional wood core on this tree. Four additional trees will be fully sampled for wood and leaves. For *Jacaranda copaia*: we already planned to sample 5 leaves on tree 276. We will also plan to resample 2 leaves on trees 5375 and 5887 (doing tlp measurment on one of them). We won't resample on 1391 or 2035, as the sampling would remain resonable without them.
 
 ```{r}
 sampling_ind <- sampling_ind %>% 
@@ -926,7 +928,7 @@ bind_rows(roads, path) |>
   st_transform(4326) |>
   select(geom) |> 
   st_write("documents/Belterra_2027/roads_paths.gpx",
-           delete_dsn = TRUE)
+           delete_dsn = TRUE,quiet = TRUE)
 ```
 
 ### For leaf samples
@@ -937,7 +939,7 @@ inventory |>
   st_transform(4326) |>
   select(geometry) |> 
   st_write("documents/Belterra_2027/ind_leaf.gpx",
-           delete_dsn = TRUE)
+           delete_dsn = TRUE,quiet = TRUE)
 ```
 
 ### For wood samples
@@ -948,7 +950,7 @@ inventory |>
   st_transform(4326) |>
   select(geometry) |> 
   st_write("documents/Belterra_2027/ind_wood.gpx",
-           delete_dsn = TRUE)
+           delete_dsn = TRUE, quiet = TRUE)
 ```
 
 ## Wood cores that need to be re-sampled (not good quality)
